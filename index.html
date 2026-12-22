@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Borough Table | NYC Food Atlas</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="The Borough Table home">
+      <span class="brand-kicker">AN EDIBLE MAP OF NEW YORK</span>
+      <span class="brand-name">THE BOROUGH TABLE<span>.</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-page="explore">Explore map</button>
+      <button class="nav-link" data-page="cuisines">Cuisines</button>
+      <button class="nav-link" data-page="about">About us</button>
+      <button class="nav-link" data-page="reviews">Reviews</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="page-explore" class="page active">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">NEW YORK CITY · FOOD · CULTURE</p>
+          <h1>A city told through<br>its neighbourhoods.</h1>
+          <p class="intro-copy">Explore the immigrant communities, culinary traditions and independent food businesses that make New York extraordinary.</p>
+        </div>
+        <div class="map-note"><span class="map-note-dot"></span> Select a shaded area to explore</div>
+      </div>
+      <div class="map-layout">
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="Interactive map of New York City"></div>
+          <div class="map-layer-control" role="group" aria-label="Map display">
+            <button class="layer-button active" data-layer="boundaries">Enclave boundaries</button>
+            <button class="layer-button" data-layer="concentration">Cultural concentrations</button>
+          </div>
+          <div class="map-legend" id="map-legend"></div>
+          <div class="map-attribution-note">Editorial approximations, not official demographic boundaries or census estimates.</div>
+        </div>
+        <aside class="detail-panel" id="detail-panel">
+          <p class="eyebrow">START EXPLORING</p>
+          <h2>Choose a neighbourhood</h2>
+          <p class="muted">Click one of the coloured areas on the map, or choose a neighbourhood below.</p>
+          <div id="neighbourhood-list" class="neighbourhood-list"></div>
+          <div id="selected-detail"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-cuisines" class="page">
+      <p class="eyebrow">BROWSE BY CULINARY TRADITION</p>
+      <h1>Follow your appetite.</h1>
+      <p class="section-lede">Choose a cuisine to find neighbourhoods where its food culture has a meaningful presence.</p>
+      <div class="filter-row" id="cuisine-filters"></div>
+      <div id="cuisine-results" class="card-grid"></div>
+    </section>
+
+    <section id="page-about" class="page narrow-page">
+      <p class="eyebrow">OUR STORY</p>
+      <h1>A city told through its food.</h1>
+      <p class="prose">New York is not one food city. It is hundreds of food cultures living alongside one another, shaped by generations of migration, entrepreneurship and tradition.</p>
+      <p class="prose">The Borough Table explores these communities, their culinary histories, and the restaurants, bakeries, markets and small businesses that make each neighbourhood distinctive.</p>
+      <div class="manifesto">
+        <p class="eyebrow">OUR PHILOSOPHY</p>
+        <h2>Good food. Real neighbourhoods. Cultural curiosity.</h2>
+        <p>We look beyond the obvious tourist destinations: the family-run bakery, the regional speciality, the unassuming lunch counter and the places locals return to.</p>
+      </div>
+    </section>
+
+    <section id="page-reviews" class="page narrow-page">
+      <p class="eyebrow">EDITORIAL APPROACH</p>
+      <h1>Thoughtful reviews, not just star ratings.</h1>
+      <p class="section-lede">A first draft of the review framework. We can adjust the criteria and weighting once your reviews are ready.</p>
+      <div class="review-criteria">
+        <article><b>01 · Food quality</b><p>Flavour, ingredients, technique and consistency.</p></article>
+        <article><b>02 · Regionality</b><p>How well the food represents its culinary tradition, while recognizing that cuisines evolve.</p></article>
+        <article><b>03 · Value</b><p>What you receive relative to the price, portion and overall experience.</p></article>
+        <article><b>04 · Hospitality & atmosphere</b><p>Service, setting and the character of the establishment.</p></article>
+        <article><b>05 · Neighbourhood significance</b><p>A restaurant's contribution to the local food culture and community.</p></article>
+      </div>
+      <p class="small-note">No restaurant ratings are included yet. Reviews will be added from your own visits and notes.</p>
+    </section>
+  </main>
+
+  <footer><span>THE BOROUGH TABLE · NEW YORK</span><span>FOOD IS A WAY INTO A PLACE.</span></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
