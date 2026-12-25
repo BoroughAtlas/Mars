@@ -1,5 +1,6 @@
-import * as L from "https://esm.sh/leaflet@1.9.4";
-import { maplibreGL } from "https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/dist/leaflet-maplibre-gl.mjs";
+/* Map libraries are loaded only when the map is initialised. This keeps the
+   restaurant reviews and cuisine directory working if a map CDN is unavailable. */
+let L = null;
 
 /* =========================================================
    THE BOROUGH ATLAS
@@ -661,25 +662,31 @@ function getFlagPosition(area) {
    works. This is important for the Reviews section.
    --------------------------------------------------------- */
 
-function initialiseMap() {
+async function initialiseMap() {
   const mapFallback = document.getElementById("map-fallback");
 
-  if (typeof L === "undefined") {
-    mapFallback.hidden = false;
-    console.warn("Leaflet did not load. Map disabled; reviews remain available.");
-    return;
-  }
-
   try {
+    // Load Leaflet and MapLibre lazily, after reviews have already rendered.
+    const leafletModule = await import("https://esm.sh/leaflet@1.9.4");
+    L = leafletModule.default || leafletModule;
+
+    const maplibreModule = await import("https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs");
+
+    // The Leaflet adapter is a UMD plugin: it reads these globals and adds
+    // maplibreGL() to the Leaflet object.
+    window.L = L;
+    window.maplibregl = maplibreModule;
+    await import("https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js");
+
     map = L.map("map", {
       zoomControl: true,
       scrollWheelZoom: true
     }).setView([40.735, -73.94], 11);
 
     // Maptoolkit Summer basemap.
-    maplibreGL({
+    L.maplibreGL({
       style: "https://styles.maptoolkit.org/summer.json",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      attribution: '&copy; <a href="https://www.maptoolkit.org/copyright/">Maptoolkit</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     enclaveLayer = L.layerGroup().addTo(map);
@@ -695,7 +702,7 @@ function initialiseMap() {
     setTimeout(() => map.invalidateSize(), 250);
   } catch (error) {
     console.error("Map initialisation failed:", error);
-    mapFallback.hidden = false;
+    if (mapFallback) mapFallback.hidden = false;
     map = null;
   }
 }
