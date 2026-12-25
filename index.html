@@ -1,96 +1,169 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Borough Table | NYC Food Atlas</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="The Borough Atlas: a culinary geography of New York City, told through its neighbourhoods, restaurants and communities.">
+  <title>The Borough Atlas | New York City</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "leaflet": "https://esm.sh/leaflet@1.9.4",
+        "maplibre-gl": "https://esm.sh/maplibre-gl@4.7.1"
+      }
+    }
+  </script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="The Borough Table home">
-      <span class="brand-kicker">AN EDIBLE MAP OF NEW YORK</span>
-      <span class="brand-name">THE BOROUGH TABLE<span>.</span></span>
+    <a class="wordmark" href="#top" aria-label="The Borough Atlas home">
+      <span class="wordmark-small">New York City</span>
+      <span class="wordmark-main">The Borough Atlas</span>
     </a>
-    <nav class="main-nav" aria-label="Main navigation">
-      <button class="nav-link active" data-page="explore">Explore map</button>
-      <button class="nav-link" data-page="cuisines">Cuisines</button>
-      <button class="nav-link" data-page="about">About us</button>
-      <button class="nav-link" data-page="reviews">Reviews</button>
+    <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation">☰</button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a href="#map-section">Explore map</a>
+      <a href="#cuisines">Cuisines</a>
+      <a href="#about">About us</a>
+      <a href="#reviews">Reviews</a>
     </nav>
   </header>
 
-  <main>
-    <section id="page-explore" class="page active">
-      <div class="intro">
+  <main id="top">
+    <section class="map-section" id="map-section">
+      <div class="map-heading">
         <div>
-          <p class="eyebrow">NEW YORK CITY · FOOD · CULTURE</p>
-          <h1>A city told through<br>its neighbourhoods.</h1>
-          <p class="intro-copy">Explore the immigrant communities, culinary traditions and independent food businesses that make New York extraordinary.</p>
+          <p class="eyebrow">An atlas of New York's food and communities</p>
+          <h1>Explore the city.</h1>
         </div>
-        <div class="map-note"><span class="map-note-dot"></span> Select a shaded area to explore</div>
+        <button class="text-button" id="print-map-button" type="button">Print map ↗</button>
       </div>
+
       <div class="map-layout">
-        <div class="map-wrap">
-          <div id="map" role="application" aria-label="Interactive map of New York City"></div>
-          <div class="map-layer-control" role="group" aria-label="Map display">
-            <button class="layer-button active" data-layer="boundaries">Enclave boundaries</button>
-            <button class="layer-button" data-layer="concentration">Cultural concentrations</button>
+        <aside class="map-sidebar">
+          <div class="sidebar-intro">
+            <p class="eyebrow">The boroughs</p>
+            <h2>A city of neighbourhoods</h2>
+            <p>Explore the restaurants, cuisines and communities that give New York its character.</p>
           </div>
-          <div class="map-legend" id="map-legend"></div>
-          <div class="map-attribution-note">Editorial approximations, not official demographic boundaries or census estimates.</div>
-        </div>
-        <aside class="detail-panel" id="detail-panel">
-          <p class="eyebrow">START EXPLORING</p>
-          <h2>Choose a neighbourhood</h2>
-          <p class="muted">Click one of the coloured areas on the map, or choose a neighbourhood below.</p>
-          <div id="neighbourhood-list" class="neighbourhood-list"></div>
-          <div id="selected-detail"></div>
+
+          <div class="filter-group">
+            <label for="cuisine-filter">Explore by cuisine</label>
+            <select id="cuisine-filter">
+              <option value="all">All cuisines</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="neighbourhood-filter">Explore by neighbourhood</label>
+            <select id="neighbourhood-filter">
+              <option value="all">All neighbourhoods</option>
+              <option value="Chinatown">Chinatown</option>
+              <option value="Flushing">Flushing</option>
+              <option value="Bensonhurst">Bensonhurst</option>
+              <option value="Sunset Park">Sunset Park</option>
+              <option value="Sunnyside">Sunnyside</option>
+              <option value="Astoria">Astoria</option>
+              <option value="Fordham">Fordham</option>
+              <option value="Steinway">Steinway</option>
+              <option value="Van Nest">Van Nest</option>
+              <option value="Jackson Heights">Jackson Heights</option>
+            </select>
+          </div>
+
+          <div class="map-layers">
+            <p class="eyebrow">Map layers</p>
+            <label class="toggle-row"><span>Community areas</span><input id="show-enclaves" type="checkbox" checked><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Community flags</span><input id="show-flags" type="checkbox" checked><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Restaurants</span><input id="show-restaurants" type="checkbox" checked><span class="toggle-mark" aria-hidden="true"></span></label>
+            <label class="toggle-row"><span>Subway lines</span><input id="show-subway" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
+          </div>
+
+          <div class="map-legend">
+            <p class="eyebrow">Reading the map</p>
+            <div><span class="legend-dot restaurant-legend"></span><span>Restaurant</span></div>
+            <div><span class="legend-patch"></span><span>Cultural area</span></div>
+            <div><span class="legend-line"></span><span>Subway route</span></div>
+          </div>
+          <p class="map-note">Community areas are approximate editorial interpretations, not official boundaries.</p>
         </aside>
+
+        <div class="map-frame">
+          <div id="map" role="application" aria-label="Interactive map of New York City restaurants and cultural areas"></div>
+          <div class="map-fallback" id="map-fallback" hidden>
+            <p>The interactive map could not load. The restaurant directory and reviews are still available below.</p>
+          </div>
+          <div class="map-caption"><span>NEW YORK CITY</span><span>40° 42′ N&nbsp;&nbsp; 74° 00′ W</span></div>
+        </div>
       </div>
     </section>
 
-    <section id="page-cuisines" class="page">
-      <p class="eyebrow">BROWSE BY CULINARY TRADITION</p>
-      <h1>Follow your appetite.</h1>
-      <p class="section-lede">Choose a cuisine to find neighbourhoods where its food culture has a meaningful presence.</p>
-      <div class="filter-row" id="cuisine-filters"></div>
-      <div id="cuisine-results" class="card-grid"></div>
+    <section class="directory-section" id="cuisines">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">A culinary geography</p>
+          <h2>Cuisines of New York</h2>
+        </div>
+        <p class="section-deck">A selection of the food traditions that make the city one of the world's great places to eat.</p>
+      </div>
+      <div class="cuisine-grid" id="cuisine-grid"></div>
     </section>
 
-    <section id="page-about" class="page narrow-page">
-      <p class="eyebrow">OUR STORY</p>
-      <h1>A city told through its food.</h1>
-      <p class="prose">New York is not one food city. It is hundreds of food cultures living alongside one another, shaped by generations of migration, entrepreneurship and tradition.</p>
-      <p class="prose">The Borough Table explores these communities, their culinary histories, and the restaurants, bakeries, markets and small businesses that make each neighbourhood distinctive.</p>
-      <div class="manifesto">
-        <p class="eyebrow">OUR PHILOSOPHY</p>
-        <h2>Good food. Real neighbourhoods. Cultural curiosity.</h2>
-        <p>We look beyond the obvious tourist destinations: the family-run bakery, the regional speciality, the unassuming lunch counter and the places locals return to.</p>
+    <section class="reviews-section" id="reviews">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">From the atlas</p>
+          <h2>Places worth knowing</h2>
+        </div>
+        <p class="section-deck">Independent recommendations, neighbourhood favourites and memorable meals from across the five boroughs.</p>
       </div>
+      <div class="review-controls">
+        <label for="review-search">Find a restaurant</label>
+        <input id="review-search" type="search" placeholder="Search restaurants, cuisines or neighbourhoods…">
+      </div>
+      <div class="review-grid" id="review-grid"></div>
+      <p class="empty-state" id="empty-state" hidden>No restaurants match that search.</p>
     </section>
 
-    <section id="page-reviews" class="page narrow-page">
-      <p class="eyebrow">EDITORIAL APPROACH</p>
-      <h1>Thoughtful reviews, not just star ratings.</h1>
-      <p class="section-lede">A first draft of the review framework. We can adjust the criteria and weighting once your reviews are ready.</p>
-      <div class="review-criteria">
-        <article><b>01 · Food quality</b><p>Flavour, ingredients, technique and consistency.</p></article>
-        <article><b>02 · Regionality</b><p>How well the food represents its culinary tradition, while recognizing that cuisines evolve.</p></article>
-        <article><b>03 · Value</b><p>What you receive relative to the price, portion and overall experience.</p></article>
-        <article><b>04 · Hospitality & atmosphere</b><p>Service, setting and the character of the establishment.</p></article>
-        <article><b>05 · Neighbourhood significance</b><p>A restaurant's contribution to the local food culture and community.</p></article>
+    <section class="about-section" id="about">
+      <div class="about-inner">
+        <p class="eyebrow">The Borough Atlas</p>
+        <h2>A city told through its neighbourhoods.</h2>
+        <div class="about-copy">
+          <p>New York is best understood through its neighbourhoods. Its streets tell stories of migration, commerce, family, language and food. A few blocks can transport you across continents.</p>
+          <p>The Borough Atlas is a growing guide to the restaurants and communities that make the city distinctive. It is an invitation to look beyond the familiar and explore the places that give each neighbourhood its character.</p>
+          <p>Our map is an editorial guide, not a definitive account of the city's communities. Neighbourhoods are complex, overlapping and constantly changing. The atlas is intended to celebrate that diversity, one meal at a time.</p>
+        </div>
       </div>
-      <p class="small-note">No restaurant ratings are included yet. Reviews will be added from your own visits and notes.</p>
     </section>
   </main>
 
-  <footer><span>THE BOROUGH TABLE · NEW YORK</span><span>FOOD IS A WAY INTO A PLACE.</span></footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="app.js"></script>
+  <footer class="site-footer">
+    <span class="footer-wordmark">The Borough Atlas</span>
+    <span>New York City · An ongoing project</span>
+    <a href="#top">Back to map ↑</a>
+  </footer>
+
+  <div class="modal-backdrop" id="review-modal" aria-hidden="true">
+    <section class="review-modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close review">×</button>
+      <p class="eyebrow" id="modal-meta"></p>
+      <h2 id="modal-title">Restaurant</h2>
+      <p class="modal-cuisine" id="modal-cuisine"></p>
+      <div class="modal-rule"></div>
+      <p class="modal-review" id="modal-review"></p>
+      <button class="text-button modal-map-link" id="modal-map-link" type="button">Find on the map ↗</button>
+    </section>
+  </div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
